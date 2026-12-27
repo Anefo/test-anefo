@@ -27,6 +27,7 @@ function filesIn(folder) {
   return {
     write,
     remove: file => fs.rmSync(at(file), { recursive: true, force: true }),
+    move: (from, to) => fs.renameSync(at(from), at(to)),
     append: (file, text) => write(file, read(file) + text),
     replace(file, from, to) {
       const text = read(file);

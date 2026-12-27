@@ -54,6 +54,11 @@ export const scenarios = {
       app.editJson('anefo.json', config => {
         config.packageManager = 'yarn';
       });
+      // Yarn puts the packages at the top, so they have to be patched there.
+      repo.move('apps/mobile/patches', 'patches');
+      app.editJson('package.json', pkg => {
+        delete pkg.scripts.postinstall;
+      });
       app.write(
         'metro.config.js',
         `const path = require('node:path');
@@ -67,7 +72,12 @@ module.exports = mergeConfig(getDefaultConfig(__dirname), {
       repo.write(
         'package.json',
         `${JSON.stringify(
-          { name: 'monorepo', private: true, workspaces: ['apps/*'] },
+          {
+            name: 'monorepo',
+            private: true,
+            workspaces: ['apps/*'],
+            scripts: { postinstall: 'patch-package --error-on-fail' },
+          },
           null,
           2,
         )}\n`,
