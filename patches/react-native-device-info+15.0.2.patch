@@ -1,0 +1,11 @@
+diff --git a/node_modules/react-native-device-info/src/index.ts b/node_modules/react-native-device-info/src/index.ts
+index bf2b5ac..3295b1c 100644
+--- a/node_modules/react-native-device-info/src/index.ts
++++ b/node_modules/react-native-device-info/src/index.ts
+@@ -2910,4 +2910,6 @@ export const DeviceInfo: DeviceInfoModule = {
+   getSupportedMediaTypeListSync,
+ };
+ 
++// Added by patch-package. The app checks it to prove that postinstall ran.
++export const ANEFO_PATCHED = true;
+ export default DeviceInfo;

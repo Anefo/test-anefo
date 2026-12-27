@@ -1,0 +1,109 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+// react-native-config matches these names against the start of the variant name.
+project.ext.envConfigFiles = [
+    development: ".env.development",
+    staging: ".env.staging",
+    production: ".env.production",
+]
+apply from: project(':react-native-config').projectDir.getPath() + "/dotenv.gradle"
+
+// Finds a file of an npm package, from the react-native package's point of view.
+def resolveFromReactNative = { String request ->
+    providers.exec {
+        workingDir(rootDir)
+        commandLine("node", "--print", "require.resolve('$request', { paths: [require.resolve('react-native/package.json')] })")
+    }.standardOutput.asText.get().trim()
+}
+
+react {
+    reactNativeDir = new File(resolveFromReactNative("react-native/package.json")).parentFile
+    codegenDir = new File(resolveFromReactNative("@react-native/codegen/package.json")).parentFile
+    cliFile = file("${reactNativeDir.get().asFile}/cli.js")
+    // The plugin replaces %OS-BIN% with the folder for this machine.
+    hermesCommand = new File(resolveFromReactNative("hermes-compiler/package.json")).parent + "/hermesc/%OS-BIN%/hermesc"
+    debuggableVariants = ["development", "staging", "production"].collectMany {
+        ["${it}Debug".toString(), "${it}DebugOptimized".toString()]
+    }
+    autolinkLibrariesWithApp()
+}
+
+// Release signing comes from outside the repo. Without it the debug key is used,
+// unless ANEFO_REQUIRE_SIGNING=true, which makes the build fail instead.
+def signing = { String name -> providers.gradleProperty(name).orElse(providers.environmentVariable(name)).getOrNull() }
+def releaseKeystore = signing("ANEFO_KEYSTORE_FILE")
+if (releaseKeystore == null && signing("ANEFO_REQUIRE_SIGNING") == "true") {
+    throw new GradleException("ANEFO_REQUIRE_SIGNING is true but ANEFO_KEYSTORE_FILE is not set")
+}
+
+android {
+    ndkVersion rootProject.ext.ndkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+
+    namespace "dev.anefo.testbed"
+    buildFeatures {
+        buildConfig true
+        resValues true
+    }
+    defaultConfig {
+        applicationId "dev.anefo.testbed"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        // Override with -PversionCode=42 -PversionName=1.2.3
+        versionCode((findProperty("versionCode") ?: "1") as Integer)
+        versionName((findProperty("versionName") ?: "1.0") as String)
+    }
+    flavorDimensions "environment"
+    productFlavors {
+        development {
+            dimension "environment"
+            applicationIdSuffix ".development"
+            resValue "string", "app_name", "Anefo Dev"
+        }
+        staging {
+            dimension "environment"
+            applicationIdSuffix ".staging"
+            resValue "string", "app_name", "Anefo Staging"
+        }
+        production {
+            dimension "environment"
+            resValue "string", "app_name", "Anefo Testbed"
+        }
+    }
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+        if (releaseKeystore != null) {
+            release {
+                storeFile file(releaseKeystore)
+                storePassword signing("ANEFO_KEYSTORE_PASSWORD")
+                keyAlias signing("ANEFO_KEY_ALIAS")
+                keyPassword signing("ANEFO_KEY_PASSWORD")
+            }
+        }
+    }
+    buildTypes {
+        debug {
+            signingConfig signingConfigs.debug
+        }
+        release {
+            signingConfig releaseKeystore != null ? signingConfigs.release : signingConfigs.debug
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+}
+
+dependencies {
+    // The version of react-native is set by the React Native Gradle Plugin
+    implementation("com.facebook.react:react-android")
+    implementation("com.facebook.react:hermes-android")
+}

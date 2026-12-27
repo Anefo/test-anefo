@@ -1,0 +1,20 @@
+{
+  "packageManager": "npm",
+  "environments": {
+    "development": {
+      "envFile": ".env.development",
+      "android": { "flavor": "development" },
+      "ios": { "scheme": "AnefoTestbed Development", "configuration": "Debug-Development" }
+    },
+    "staging": {
+      "envFile": ".env.staging",
+      "android": { "flavor": "staging" },
+      "ios": { "scheme": "AnefoTestbed Staging", "configuration": "Release-Staging" }
+    },
+    "production": {
+      "envFile": ".env.production",
+      "android": { "flavor": "production" },
+      "ios": { "scheme": "AnefoTestbed Production", "configuration": "Release-Production" }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+// Ask Node where the plugin is, so this works with hoisting (monorepos) and pnpm.
+pluginManagement {
+    def nodeResolve = { String request ->
+        providers.exec {
+            workingDir(rootDir)
+            commandLine("node", "--print", "require.resolve('$request', { paths: [require.resolve('react-native/package.json')] })")
+        }.standardOutput.asText.get().trim()
+    }
+    includeBuild(new File(nodeResolve("@react-native/gradle-plugin/package.json")).parentFile.absolutePath)
+}
+plugins { id("com.facebook.react.settings") }
+extensions.configure(com.facebook.react.ReactSettingsExtension){ ex -> ex.autolinkLibrariesFromCommand() }
+rootProject.name = 'anefo-testbed'
+include ':app'
+def gradlePlugin = providers.exec {
+    workingDir(rootDir)
+    commandLine("node", "--print", "require.resolve('@react-native/gradle-plugin/package.json', { paths: [require.resolve('react-native/package.json')] })")
+}.standardOutput.asText.get().trim()
+includeBuild(new File(gradlePlugin).parentFile.absolutePath)
