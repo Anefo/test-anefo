@@ -9,7 +9,7 @@
     "lint": "eslint .",
     "start": "react-native start",
     "test": "jest",
-    "postinstall": "patch-package",
+    "postinstall": "patch-package --error-on-fail",
     "typecheck": "tsc --noEmit",
     "scenario": "node scenarios/create.mjs"
   },

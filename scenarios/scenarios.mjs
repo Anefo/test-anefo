@@ -123,7 +123,8 @@ module.exports = mergeConfig(getDefaultConfig(__dirname), {
       }),
   },
   'env-file-missing': {
-    about: 'The env file is missing. Gradle and Xcode would quietly use .env',
+    about:
+      'The env file is missing. Gradle builds without any env values, Xcode uses .env',
     expect: 'reject',
     apply: app => app.remove('.env.staging'),
   },
