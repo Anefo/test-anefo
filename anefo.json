@@ -3,17 +3,17 @@
   "environments": {
     "development": {
       "envFile": ".env.development",
-      "android": { "flavor": "development" },
+      "android": { "flavor": "development", "buildType": "debug" },
       "ios": { "scheme": "AnefoTestbed Development", "configuration": "Debug-Development" }
     },
     "staging": {
       "envFile": ".env.staging",
-      "android": { "flavor": "staging" },
+      "android": { "flavor": "staging", "buildType": "release" },
       "ios": { "scheme": "AnefoTestbed Staging", "configuration": "Release-Staging" }
     },
     "production": {
       "envFile": ".env.production",
-      "android": { "flavor": "production" },
+      "android": { "flavor": "production", "buildType": "release" },
       "ios": { "scheme": "AnefoTestbed Production", "configuration": "Release-Production" }
     }
   }
