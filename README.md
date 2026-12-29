@@ -79,7 +79,7 @@ properties: `ANEFO_KEYSTORE_FILE`, `ANEFO_KEYSTORE_PASSWORD`, `ANEFO_KEY_ALIAS`,
 
 ```sh
 npm install
-(cd ios && pod install)
+(bundle install && cd ios && bundle exec pod install)
 npm run android
 npm run ios
 npm test && npm run typecheck && npm run lint
