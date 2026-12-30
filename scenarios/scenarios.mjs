@@ -213,7 +213,7 @@ module.exports = mergeConfig(getDefaultConfig(__dirname), {
     apply: app =>
       app.replace(
         'android/gradle.properties',
-        '-Xmx2048m -XX:MaxMetaspaceSize=512m',
+        '-Xmx2048m -XX:MaxMetaspaceSize=1024m',
         '-Xmx128m -XX:MaxMetaspaceSize=128m',
       ),
   },
